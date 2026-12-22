@@ -17,7 +17,7 @@ namespace POS
 {
     public partial class FormOrder : Form
     {
-        private string connectionString = @"Data Source=RITHEA-CHHAYSOK\DATASQL;Initial Catalog=Login;Integrated Security=True";
+        private string connectionString = @"Data Source=DESKTOP-VP5R3R6\SQLEXPRESS;Initial Catalog=Login;Integrated Security=True";
         string selectedImagePath = "";
 
         public FormOrder()
@@ -122,6 +122,8 @@ namespace POS
             }
         }
 
+
+
         private void button1_Click(object sender, EventArgs e)
         {
             if (UserSession.Role != "Admin")
@@ -203,6 +205,11 @@ namespace POS
             }
             btnClear_Click(sender, e);
             SyncProductsToList();
+            pictureBoxProduct.Image = null;
+            selectedImagePath = "";
+            lblFileName.Text = "No image attached";
+
+            
         }
 
         private void btnClear_Click(object sender, EventArgs e)
@@ -229,7 +236,7 @@ namespace POS
                     {
                         cmd.Parameters.AddWithValue("@ID", productId);
                         try
-                        {
+                        { 
                             conn.Open();
                             cmd.ExecuteNonQuery();
                             MessageBox.Show("Product Deleted successfully!");
@@ -842,7 +849,12 @@ namespace POS
                 MessageBox.Show("Sync Error: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
+        private void FormatCostWithDollar()
+        {
+            string current = txtCost.Text.Replace("$", "").Replace(",", "").Trim();
+            if (!string.IsNullOrEmpty(current))
+                txtCost.Text = "$" + current;
+        }
         private void CalculateTotals()
         {
             decimal subTotal = 0;
@@ -862,11 +874,14 @@ namespace POS
 
             decimal tax = subTotal * 0.10m;
             decimal total = subTotal + tax;
-
+            
             txtSubTotal.Text = subTotal.ToString("C2");
             txtTax.Text = tax.ToString("C2");
             txtTotal.Text = total.ToString("C2");
+            
+   
         }
+       
 
         private void AddToCart(string itemName, decimal price)
         {
@@ -931,32 +946,31 @@ namespace POS
         private void button13_Click_1(object sender, EventArgs e)
         {
             Button btn = (Button)sender;
+            string current = txtCost.Text.Replace("$", "").Replace(",", "").Trim();
 
-            if (btn.Text == "." && txtCost.Text.Contains("."))
-            {
+            if (btn.Text == "." && current.Contains("."))
                 return;
-            }
 
-            if ((txtCost.Text == "0" || string.IsNullOrEmpty(txtCost.Text)) && btn.Text != ".")
-            {
-                txtCost.Text = btn.Text;
-            }
+            if ((current == "0" || string.IsNullOrEmpty(current)) && btn.Text != ".")
+                current = btn.Text;
             else
-            {
-                txtCost.Text += btn.Text;
-            }
+                current += btn.Text;
+
+            txtCost.Text = current;
+            FormatCostWithDollar();
         }
 
         private void btnPay_Click(object sender, EventArgs e)
         {
-            string totalText = txtTotal.Text.Replace("$", "").Replace(",", "").Trim();
+            string totalText = txtTotal.Text.Replace("$", "").Replace("៛", "").Replace(",", "").Trim();
             if (string.IsNullOrEmpty(totalText) || !decimal.TryParse(totalText, out decimal totalAmount))
             {
                 MessageBox.Show("There is no total amount to pay.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            if (string.IsNullOrEmpty(txtCost.Text) || !decimal.TryParse(txtCost.Text, out decimal cashGiven))
+            string costText = txtCost.Text.Replace("$", "").Replace("៛", "").Replace(",", "").Trim();
+            if (string.IsNullOrEmpty(costText) || !decimal.TryParse(costText, out decimal cashGiven))
             {
                 MessageBox.Show("Please enter the cash amount given by the customer in the cost box.", "Warning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
@@ -967,10 +981,10 @@ namespace POS
                 MessageBox.Show("The cash given is less than the total amount due!", "Insufficient Funds", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            MessageBox.Show("Payment successful!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            decimal change = cashGiven - totalAmount;
 
+            decimal change = cashGiven - totalAmount;
             txtChange.Text = change.ToString("C2");
+            MessageBox.Show("Payment successful!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void lvUser_SelectedIndexChanged(object sender, EventArgs e)
@@ -1037,8 +1051,6 @@ namespace POS
                     for (int i = 0; i < lvUser.Items.Count; i++)
                         lvUser.Items[i].Text = (i + 1).ToString();
                 }
-
-
             }
         }
             

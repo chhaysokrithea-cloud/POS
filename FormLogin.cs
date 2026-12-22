@@ -83,9 +83,9 @@ namespace POS
                             MessageBox.Show("Login Failed! Invalid username or password.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         }
                     }
-                    catch (Exception ex)
+                    catch (Exception)
                     {
-                        MessageBox.Show("Database Error: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        MessageBox.Show("Login Failed! Invalid username or password.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                 }
             }
